@@ -53,17 +53,15 @@ namespace adore
     		dynamics::VehicleCommand vehicle_command = this->latest_vehicle_command.value();
 
 			geometry_msgs::msg::Twist message;
-			//message = "{linear: {x: 0.1, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}";
 			message.linear.x = euler_integrate_acceleration(vehicle_command.acceleration);
 			message.linear.y = 0.0;
 			message.linear.z = 0.0;
 			message.angular.x = 0.0;
 			message.angular.y = 0.0;
-			//message.angular.z = deriviate_steering_angle(vehicle_command.steering_angle);
 			message.angular.z = calculate_yaw_rate(euler_integrate_acceleration(vehicle_command.acceleration), vehicle_command.steering_angle);
 
 			RCLCPP_INFO(this->get_logger(), "Acceleration: '%f', Steering angle: '%f'", vehicle_command.acceleration, vehicle_command.steering_angle);
-  			RCLCPP_INFO(this->get_logger(), "Velocity: '%f', Steering rate: '%f'", message.linear.x, message.angular.z);
+  			RCLCPP_INFO(this->get_logger(), "Velocity: '%f', Yaw rate: '%f'", message.linear.x, message.angular.z);
   			publisher_cmd_vel->publish(message);
 		}
     	
@@ -77,7 +75,12 @@ namespace adore
 		odom = this-> latest_odom;
 		
 		//get_tf_transform();
-		calculate_offset(odom.pose.pose.position.x, odom.pose.pose.position.y);
+		if(!initial_position_set)
+		{
+			calculate_offset(odom.pose.pose.position.x, odom.pose.pose.position.y);
+			//calculate_offset(x, y);
+		}
+		
 		x = odom.pose.pose.position.x;
 		y = odom.pose.pose.position.y;
 
@@ -96,9 +99,9 @@ namespace adore
 		//state.yaw_rate = odom.twist.twist.angular.z;
 		//state.steering_angle = euler_integrate_steering_rate(vel_raw.angular.z);
 		//state.steering_angle = euler_integrate_steering_rate(odom.twist.twist.angular.z);
-		state.steering_angle = vel_raw.linear.y * (std::numbers::pi / 180);
+		state.steering_angle = deg_to_rad(vel_raw.linear.y);
 		//state.steering_rate = vel_raw.angular.z;
-		state.steering_rate = deriviate_steering_angle(vel_raw.linear.y * (std::numbers::pi / 180),  last_vel_raw.linear.y * (std::numbers::pi / 180));
+		state.steering_rate = deriviate_steering_angle(deg_to_rad(vel_raw.linear.y),  deg_to_rad(last_vel_raw.linear.y));
 		state.ax = deriviate_velocity(vel_raw.linear.x, last_vel_raw.linear.x);
 		//state.ax = deriviate_velocity(odom.twist.twist.linear.x, last_odom.twist.twist.linear.x);
 		state.ay = 0.0;
@@ -107,7 +110,8 @@ namespace adore
 		state.header.frame_id = "world";
 		last_vehicle_state_dynamic = state;
 
-		RCLCPP_INFO(this->get_logger(), "X: %f, Y: %f, yaw: %f", state.x, state.y, state.yaw_angle);
+		//RCLCPP_INFO(this->get_logger(), "Rosmaster	X: %f, Y: %f, yaw: %f", x, y, yaw);
+		RCLCPP_INFO(this->get_logger(), "ADORe		X: %f, Y: %f, yaw: %f", state.x, state.y, state.yaw_angle);
 		publisher_vehicle_state_dynamic->publish(state);
     }
 
@@ -127,7 +131,7 @@ namespace adore
         "map",
         "base_footprint",
         tf2::TimePointZero,
-        tf2::durationFromSec(0.1))) {
+        tf2::durationFromSec(10.0))) {
 
 			auto transform = tf_buffer->lookupTransform(
 				"map",
@@ -135,37 +139,47 @@ namespace adore
 				tf2::TimePointZero
 			);
 
-			calculate_offset(transform.transform.translation.x, transform.transform.translation.y);
+			//calculate_offset(transform.transform.translation.x, transform.transform.translation.y);
 
-			x = transform.transform.translation.x;
-			y = transform.transform.translation.y;
+			//x = transform.transform.translation.x;
+			//y = transform.transform.translation.y;
 
-			calculate_yaw(transform.transform.rotation);
+			//calculate_yaw(transform.transform.rotation);
+			calculate_yaw_offset(transform.transform.rotation);
 		}
 	}
 
-
+	double RosmasterTranslator::deg_to_rad(const double& deg)
+	{
+		return deg * (std::numbers::pi / 180);
+	}
 
 	void RosmasterTranslator::calculate_offset(const double& x, const double& y) 
 	{
-		if(!initial_position_set) {
-			initial_position_x = x;
-			initial_position_y = y;
-			
-			offset_x = start_position_x - initial_position_x;
-			offset_y = start_position_y - initial_position_y;
+		offset_x = start_position_x - x;
+		offset_y = start_position_y - y;
 
-			initial_position_set = true;
-		}
+		get_tf_transform();
+
+		initial_position_set = true;
 	}
 
-	void RosmasterTranslator::calculate_yaw(geometry_msgs::msg::Quaternion orientation) {
+	void RosmasterTranslator::calculate_yaw_offset(geometry_msgs::msg::Quaternion orientation)
+	{
+		tf2::Quaternion quaternion(orientation.x, orientation.y, orientation.z, orientation.w);	
+		tf2::Matrix3x3(quaternion).getRPY(offset_roll, offset_pitch, offset_yaw);
+	}
+
+	void RosmasterTranslator::calculate_yaw(geometry_msgs::msg::Quaternion orientation) 
+	{
 		tf2::Quaternion quaternion(orientation.x, orientation.y, orientation.z, orientation.w);	
 		tf2::Matrix3x3(quaternion).getRPY(roll, pitch, yaw);
 
-		double temp = yaw;
+		RCLCPP_INFO(this->get_logger(), "Rosmaster	X: %f, Y: %f, yaw: %f, offset_yaw: %f", x, y, yaw, offset_yaw);
+
+		//double temp = yaw;
+		double temp = yaw + offset_yaw;
 		temp +=  std::numbers::pi / 2.0;
-		//temp += start_position_yaw;
 		if (temp > std::numbers::pi)
 		{
 			temp -=  std::numbers::pi * 1.5;
@@ -196,13 +210,6 @@ namespace adore
 		steering_rate = (steering_angle_latest - steering_angle_last) / VEHICLE_COMMAND_DELTA_TIME_SECONDS;
 
 		return steering_rate;
-	}
-
-	double RosmasterTranslator::deriviate_yaw_rate(const double& yaw_latest, const double& yaw_last) 
-	{
-		yaw_rate = (yaw_latest - yaw_last) / VEHICLE_COMMAND_DELTA_TIME_SECONDS;
-
-		return yaw_rate;
 	}
 
 	double RosmasterTranslator::deriviate_velocity( const double& velocity_latest, const double& velocity_last) 

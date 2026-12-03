@@ -63,8 +63,6 @@ namespace adore
         rclcpp::Time last_update_time;
 
         bool initial_position_set = false;
-        double initial_position_x = 0;
-        double initial_position_y = 0;
 
         double offset_x = 0;
         double offset_y = 0;
@@ -79,6 +77,7 @@ namespace adore
         double x, y;
         
         double roll, pitch, yaw;
+        double offset_roll, offset_pitch, offset_yaw;
         double yaw_rate = 0.0;
 
         double velocity = 0.0; // This assumption is fine when the vehicle starts standing
@@ -94,16 +93,16 @@ namespace adore
 
         void load_parameters();
 
-        void calculate_offset(const double& x, const double& y);
         void get_tf_transform();
-        void calculate_yaw(geometry_msgs::msg::Quaternion quarternion);
 
+        double deg_to_rad(const double& deg);
+        void calculate_offset(const double& x, const double& y);
+        void calculate_yaw_offset(geometry_msgs::msg::Quaternion quarternion);
+        void calculate_yaw(geometry_msgs::msg::Quaternion quarternion);
         double calculate_yaw_rate(const double& velocity, const double& steering_angle);
 
         double euler_integrate_acceleration( const double& acceleration );
         double deriviate_steering_angle( const double& steering_angle_latest, const double& steering_angle_last);
-
-        double deriviate_yaw_rate(const double& yaw_latest, const double& yaw_last);
         double deriviate_velocity(const double& velocity_latest, const double& velocity_last);
         double euler_integrate_steering_rate(const double& steering_rate);
     };
