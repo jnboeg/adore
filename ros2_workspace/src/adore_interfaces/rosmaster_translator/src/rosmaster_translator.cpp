@@ -41,7 +41,6 @@ namespace adore
 	}
 
     /******************************* PUBLISHER RELATED FUNCTIONS ************************************************************/
-	// ego_vehicle/trajectory_decision (SOLL: label = driving_mission, IF label = waiting for mission)
 
     void RosmasterTranslator::timer_callback()
     {	
@@ -97,8 +96,6 @@ namespace adore
 		//state.yaw_rate = deriviate_yaw_rate(yaw, last_vehicle_state_dynamic.yaw_rate);
 		state.yaw_rate = vel_raw.angular.z;
 		//state.yaw_rate = odom.twist.twist.angular.z;
-		//state.steering_angle = euler_integrate_steering_rate(vel_raw.angular.z);
-		//state.steering_angle = euler_integrate_steering_rate(odom.twist.twist.angular.z);
 		state.steering_angle = deg_to_rad(vel_raw.linear.y);
 		//state.steering_rate = vel_raw.angular.z;
 		state.steering_rate = deriviate_steering_angle(deg_to_rad(vel_raw.linear.y),  deg_to_rad(last_vel_raw.linear.y));
@@ -119,7 +116,6 @@ namespace adore
 	{
 		start_position_x = declare_parameter<double>( "set_start_utm_position_x", 0.0 );
   		start_position_y = declare_parameter<double>( "set_start_utm_position_y", 0.0 );
-		//start_position_yaw = declare_parameter<double>( "set_start_position_yaw", 0.0 );
 	
 		utm_zone = declare_parameter<int>( "set_start_utm_zone_number", 32 );
   		utm_letter = declare_parameter<std::string>( "set_start_utm_zone_letter", "U" );
@@ -182,7 +178,7 @@ namespace adore
 		temp +=  std::numbers::pi / 2.0;
 		if (temp > std::numbers::pi)
 		{
-			temp -=  std::numbers::pi * 1.5;
+			temp -=  std::numbers::pi * 2.0;
 		} 
 
 		yaw = temp;

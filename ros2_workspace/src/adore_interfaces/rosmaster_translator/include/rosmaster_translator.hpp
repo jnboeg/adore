@@ -80,7 +80,7 @@ namespace adore
         double offset_roll, offset_pitch, offset_yaw;
         double yaw_rate = 0.0;
 
-        double velocity = 0.0; // This assumption is fine when the vehicle starts standing
+        double velocity = 0.0;
         double steering_rate = 0.0;
 
         double acceleration = 0.0;
