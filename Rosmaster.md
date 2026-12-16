@@ -1,5 +1,7 @@
 # Rosmaster
 
+![Rosmaster A1](documentation/landing_page/img/adore_logo_white.png)
+
 ## About
 
 ## End-to-End Stack
@@ -109,7 +111,13 @@ After this we will create a few more files to test the Connection between ADORe 
 
 ```
 
-The second one will first source the zenoh environment and then start up the controller Node. 
+In the ADORe CLI now try to print the Messages with this command:
+
+```
+    ros2 topic echo /zenoh_chatter
+```
+
+The second test file will first source the zenoh environment and then start up the controller Node. 
 
 ```
     source zenoh.env
@@ -156,6 +164,17 @@ Once this is done you can then start up these 3 ROS Nodes, one in each terminal,
     ros2 launch yahboomcar_nav navigation_teb_launch.py
 ```
 
+If everything is starting up correctly, the last terminal will promt you to set an initial pose. 
+To do that, go to the now open Rviz Window and press the Button and select the place on the map the Rosmaster roughly located. 
+You should quickly see the features of the LiDAR scan become visible.
+Use them to correct the initial pose of neccessary.
+Once the initial pose is set, you can go back to the ADORe CLI and launch a scenario by executing this command.
+
+```
+    ros2 launch scenario.py
+```
+
+The Translator Node will start together with the scneario. SHortly after the launch the Rosmaster will begin to drive the scenario.
 
 ## Useful Links:
 - Rosmaster Official Documentation: [https://www.yahboom.net/study/ROSMASTER-A1 🔗]
