@@ -176,5 +176,5 @@ ros2 launch scenario.py
 The Translator Node will start together with the scneario. SHortly after the launch the Rosmaster will begin to drive the scenario.
 
 ## Useful Links:
-- Rosmaster Official Documentation: [https://www.yahboom.net/study/ROSMASTER-A1 🔗]
+- Rosmaster Official Documentation: [https://www.yahboom.net/study/ROSMASTER-A1]
 - 
