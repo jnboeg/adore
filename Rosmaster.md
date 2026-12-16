@@ -1,6 +1,6 @@
 # Rosmaster
 
-![Rosmaster A1](documentation/landing_page/img/adore_logo_white.png)
+![Rosmaster A1](https://openelab.de/cdn/shop/files/ROSMASTER-A1-RobotCar_e1c78973-feab-4049-b5ac-1170c005d5c2.jpg?v=1786513822)
 
 ## About
 
