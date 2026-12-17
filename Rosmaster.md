@@ -20,7 +20,7 @@ A full End-to-End Stack is provided in this branch, with a configured Zenoh Rout
 
 ## Tutorial
 
-The following Chapter gives a detailed tutorial on different Tasks on processes that are neccessary to set up the Rosmaster and connect it with ADORe and the Zenoh Network. For further instructions and tutorials, check out the [Documentation][Rosmaster Official Documentation] by the manufacturer.
+The following Chapter gives a detailed tutorial on different Tasks on processes that are neccessary to set up the Rosmaster and connect it with ADORe and the Zenoh Network. For further instructions and tutorials, check out the [Documentation](#link-1) by the manufacturer.
 
 ### Steps after assembly
 
@@ -191,5 +191,4 @@ ros2 launch scenario.py
 The Translator Node will start together with the scneario. SHortly after the launch the Rosmaster will begin to drive the scenario.
 
 ## Useful Links:
-- [Rosmaster Official Documentation]: [https://www.yahboom.net/study/ROSMASTER-A1]
-- 
+* <a id="rosmaster-doc"></a>Rosmaster Official Documentation: <https://www.yahboom.net/study/ROSMASTER-A1>
