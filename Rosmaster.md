@@ -4,9 +4,23 @@
 
 ## About
 
+As part of its research on automated, connected vehicles, the DLR Institute of Transportation Systems operates several different vehicles as test platforms. 
+These are used to develop and test the automation software ADORe. The platforms are based on street-legal vehicles and have been heavily modified for automated driving research. 
+Configuring the additionally installed systems—including those for localization, environment perception, and control—is complex and essential to ensure proper functionality. 
+As a result, using ADORe involves high costs and, due to the proprietary hardware, is not accessible for research outside the DLR, such as at universities. 
+Furthermore, correspondingly large areas are required for experiments with the vehicles.
+
+To solve these issues and make ADORe more accessible to establish the foundation for improved usability of ADORe for internal research, 
+while also enabling external parties to integrate ADORe into their own research an additional platform with smaller dimensions and a completely new interface to ADORe has been implemented. 
+The platform is capable of realistically representing the other test vehicles with comparable driving characteristics, under certain conditions. This project was done as part of a bachelor thesis.
+
 ## End-to-End Stack
 
+A full End-to-End Stack is provided in this branch, with a configured Zenoh Router and Bridge. A Translator Node is processing the data of the Rosmaster Platform and converts them to the ADORe standard, as well as translating ADORe commands for the Rosmaster to receive.
+
 ## Tutorial
+
+The following Chapter gives a detailed tutorial on different Tasks on processes that are neccessary to set up the Rosmaster and connect it with ADORe and the Zenoh Network. For further instructions and tutorials, check out the [Documentation][Rosmaster Official Documentation] by the manufacturer.
 
 ### Steps after assembly
 
@@ -137,7 +151,8 @@ ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.0, y: 0.0, z: 0.
 
 ### Running a scenario
 
-If you have done all the steps above, you are now ready to run your first scenario with the Rosmaster. First make sure the Zenoh Router and Bridge are running. Then open 3 new terminals and connect to the Rosmaster (you need to be connected to the same Network in order to do that) by entering the following command:
+If you have done all the steps above, you are now ready to run your first scenario with the Rosmaster. First make sure the Zenoh Router and Bridge are running. 
+Then open 3 new terminals and connect to the Rosmaster (you need to be connected to the same Network in order to do that) by entering the following command:
 
 ```
 ssh -Y jetson@yahboom.local
@@ -176,5 +191,5 @@ ros2 launch scenario.py
 The Translator Node will start together with the scneario. SHortly after the launch the Rosmaster will begin to drive the scenario.
 
 ## Useful Links:
-- Rosmaster Official Documentation: [https://www.yahboom.net/study/ROSMASTER-A1]
+- [Rosmaster Official Documentation]: [https://www.yahboom.net/study/ROSMASTER-A1]
 - 
